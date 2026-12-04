@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ctx } from './ctx.js';
 import { M } from './materials.js';
-import { initWorld, applyHour, updateWorld, worldRefs } from './world.js';
+import { initWorld, applyHour, updateWorld, worldRefs, hourActive } from './world.js';
 import { initPagoda, R, setHourGlow, update as pagodaUpdate } from './pagoda.js';
 import * as cascades from './cascades.js';
 import { initInteract, update as interactUpdate, pick } from './interact.js';
@@ -34,7 +34,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.shadowMap.autoUpdate = false;
+const coarse = matchMedia('(pointer: coarse)').matches;
+renderer.shadowMap.autoUpdate = !coarse;
 renderer.shadowMap.needsUpdate = true;
 renderer.setClearColor(0x283654);
 
@@ -140,8 +141,10 @@ function tick() {
   pagodaUpdate(t, dt);
   interactUpdate(dt);
   updateEntities(t, dt);
-  shadowAcc += dt;
-  if (shadowAcc > 0.15) { renderer.shadowMap.needsUpdate = true; shadowAcc = 0; }
+  if (coarse) {
+    shadowAcc += dt;
+    if (hourActive() || shadowAcc > 0.05) { renderer.shadowMap.needsUpdate = true; shadowAcc = 0; }
+  }
   rcAcc += dt;
   if (cascades.state.on && rcAcc > 1 / 12) { cascades.runCascades(); rcAcc = 0; }
   composer.render();

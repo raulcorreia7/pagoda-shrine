@@ -130,6 +130,8 @@ function stepHour(dt) {
   sun.shadow.needsUpdate = true;
 }
 
+export function hourActive() { return hourMix < 1; }
+
 export function setPetalsUser(on) { petalsUserOn = on; }
 
 /* ---------------- terrain ---------------- */
