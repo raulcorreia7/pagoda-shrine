@@ -26,7 +26,6 @@ try {
   document.getElementById('fail').style.display = 'grid';
   throw e;
 }
-const coarse = matchMedia('(pointer: coarse)').matches;
 let dpr = window.devicePixelRatio;   // max resolution on load, mobile included
 renderer.setPixelRatio(dpr);
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -69,7 +68,8 @@ Object.assign(ctx, { THREE, renderer, scene, camera, controls, reduced });
 
 /* ---------------- composer: bloom + grade ---------------- */
 const composer = new EffectComposer(renderer,
-  new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, { samples: 4, type: THREE.HalfFloatType }));
+  new THREE.WebGLRenderTarget(window.innerWidth * dpr, window.innerHeight * dpr,
+    { samples: 4, type: THREE.HalfFloatType }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.25, 0.4, 1.1);
 composer.addPass(bloom);
@@ -90,6 +90,7 @@ const gradePass = new ShaderPass({
 });
 composer.addPass(gradePass);
 composer.addPass(new OutputPass());
+composer.setSize(window.innerWidth, window.innerHeight);
 Object.assign(ctx, { composer, bloom });
 
 /* ---------------- world / pagoda / cascades ---------------- */
@@ -151,7 +152,7 @@ function tick() {
     const el = document.getElementById('fps');
     if (el) el.textContent = fps + ' fps';
     ema = ema * 0.85 + fps * 0.15;
-    if (!coarse && t - lastAdapt > 4 && downSteps < 2) {
+    if (t - lastAdapt > 4 && downSteps < 2) {
       if (ema < CFG.perf.targetFps - 5 && dpr > CFG.perf.minDPR) {
         dpr = Math.max(CFG.perf.minDPR, dpr - CFG.perf.step);
         renderer.setPixelRatio(dpr);
