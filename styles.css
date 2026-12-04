@@ -20,7 +20,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10141f; }
   border: 1px solid rgba(214,178,110,.35); border-radius: 6px;
   backdrop-filter: blur(6px); color: #e9dcc4; font: 12px Georgia, serif;
   box-shadow: 0 10px 40px rgba(0,0,0,.45);
-  opacity: 0; animation: fadeIn 1.4s ease .8s forwards; }
+  transition: opacity .16s ease, transform .16s ease; }
 #panel h2 { margin: 0 0 8px; font-size: 11px; font-weight: 400; letter-spacing: .3em;
   text-transform: uppercase; color: #d6b26e; }
 #panel .row { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -46,7 +46,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10141f; }
 #uiFold { position: fixed; top: 14px; right: 14px; z-index: 7; width: 40px; height: 40px;
   border-radius: 6px; border: 1px solid rgba(214,178,110,.35); background: rgba(24,20,26,.82);
   color: #e9dcc4; font: 16px Georgia, serif; cursor: pointer; backdrop-filter: blur(6px); }
-body.folded #panel { display: none; }
+body.folded #panel { opacity: 0; transform: translateY(6px); pointer-events: none; }
 @media (max-width: 720px) {
   #ui { top: 14px; left: 16px; }
   #ui h1 { font-size: 26px; letter-spacing: .22em; }
