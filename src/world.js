@@ -542,7 +542,7 @@ export function initWorld(scene) {
   scene.add(sunDisc);
   sunDisc.visible = false;
   sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: TEX.halo, color: 0xffd9a0, transparent: true, opacity: 0.5,
+    map: TEX.halo, color: 0xffd9a0, transparent: true, opacity: 0.3,
     blending: THREE.AdditiveBlending, fog: false, depthWrite: false }));
   sunGlow.scale.setScalar(120);
   scene.add(sunGlow);
@@ -558,7 +558,7 @@ export function updateWorld(t, dt, camera, reduced) {
     moon.material.color.copy(hourCur.bodyCol);
     sunGlow.position.copy(_sd);
     sunGlow.material.color.copy(hourCur.bodyCol);
-    sunGlow.scale.setScalar(70 + hourCur.bodyS * 50);
+    sunGlow.scale.setScalar(20 + hourCur.bodyS * 46);
   }
   updateDragon(t, dt);
   updateWaterFx(t);
