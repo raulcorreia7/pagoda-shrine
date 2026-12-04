@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>五重塔 · Shrine Grounds</title>
+<link rel="stylesheet" href="styles.css" />
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+<div id="ui"><h1>五重塔</h1><p>shrine grounds · radiance cascades</p></div>
+<div id="hint">drag to orbit · scroll to zoom · click the lanterns, doors, fūrin &amp; hōjū</div>
+<div id="fps">-- fps</div>
+<div id="panel">
+  <h2>View</h2>
+  <div class="row">
+    <button data-view="wide">Gate</button>
+    <button data-view="front">Front</button>
+    <button data-view="sorin">Sōrin</button>
+    <button data-view="pond">Pond</button>
+  </div>
+  <h2>Hour</h2>
+  <div class="row">
+    <button data-hour="dawn">Dawn</button>
+    <button data-hour="dusk" class="on">Dusk</button>
+    <button data-hour="night">Night</button>
+  </div>
+  <div class="sep"></div>
+  <h2>Light &amp; air</h2>
+  <div class="row">
+    <button id="tgRC" class="on">Cascades</button>
+    <button id="tgBloom" class="on">Bloom</button>
+  </div>
+  <div class="row">
+    <button id="tgPetals" class="on">Petals</button>
+    <button id="tgSpin" class="on">Orbit</button>
+    <button id="tgSound" class="on">Sound</button>
+    <button id="tgWind" class="on">Wind</button>
+    <button id="tgDragon" class="on">Dragon</button>
+  </div>
+</div>
+<div id="tip"></div>
+<div id="toasts"></div>
+<div id="fail">This scene needs WebGL and an internet connection<br/>(three.js is loaded from a CDN).<br/>Serve this folder over http: <code>python3 -m http.server</code></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
