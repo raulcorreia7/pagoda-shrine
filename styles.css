@@ -41,3 +41,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10141f; }
 @keyframes toast { 0% {opacity:0; transform:translateY(8px)} 12% {opacity:1; transform:none}
   80% {opacity:1} 100% {opacity:0; transform:translateY(-6px)} }
 @keyframes fadeIn { to { opacity: 1 } }
+
+/* ---------- fold control + mobile ---------- */
+#uiFold { position: fixed; top: 14px; right: 14px; z-index: 7; width: 40px; height: 40px;
+  border-radius: 6px; border: 1px solid rgba(214,178,110,.35); background: rgba(24,20,26,.82);
+  color: #e9dcc4; font: 16px Georgia, serif; cursor: pointer; backdrop-filter: blur(6px); }
+body.folded #panel { display: none; }
+@media (max-width: 720px) {
+  #ui { top: 14px; left: 16px; }
+  #ui h1 { font-size: 26px; letter-spacing: .22em; }
+  #panel { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; right: 12px;
+    width: auto; max-height: 46vh; overflow-y: auto; }
+  #hint { bottom: calc(8px + env(safe-area-inset-bottom)); font-size: 10px; padding: 0 12px; }
+  #fps { right: 14px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+  #toasts { bottom: auto; top: 64px; }
+}

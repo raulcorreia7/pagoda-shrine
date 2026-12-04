@@ -133,6 +133,7 @@ export function initInteract() {
 
   let moveT = 0;
   canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') { tip.style.display = 'none'; return; }
     const now = performance.now();
     if (now - moveT < 33) return;   // hover raycast at 30 Hz; pointerup stays full rate
     moveT = now;
