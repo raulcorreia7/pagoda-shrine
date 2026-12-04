@@ -37,7 +37,7 @@ export const PRESETS = {
            stars: 0.12, moon: false, lantern: 0.45, windows: 0.0, exposure: 1.1, fireflies: 0.0, mist: 0.14, groundTint: 0xd8d8d2 },
   dusk:  { sun: [-52, 12, -26], sunCol: 0xffcf9c, sunInt: 2.8, hemi: [0x93a7cc, 0x3c4636, 0.45], bodyCol: 0xffd2a0, bodyS: 1.05,
            stars: 0.22, moon: false, lantern: 1.0, windows: 0.35, exposure: 1.1, fireflies: 0.35, mist: 0.10, groundTint: 0xffffff },
-  night: { sun: [-32, 11, -19], sunCol: 0x9fb8e8, sunInt: 0.9, hemi: [0x30405e, 0x1a2018, 0.3], bodyCol: 0xf6ecd9, bodyS: 0.8,
+  night: { sun: [-32, 11, -19], sunCol: 0x9fb8e8, sunInt: 0.9, hemi: [0x30405e, 0x1a2018, 0.3], bodyCol: 0xf5f7fa, bodyS: 0.8,
            stars: 1.0, moon: true, lantern: 1.7, windows: 1.0, exposure: 1.15, fireflies: 1.0, mist: 0.07, groundTint: 0x707a88 },
 };
 let currentHour = 'dusk';
@@ -533,7 +533,7 @@ export function initWorld(scene) {
   scene.add(stars);
 
   moon = new THREE.Mesh(new THREE.SphereGeometry(13, 20, 16),
-    new THREE.MeshBasicMaterial({ color: 0xf6ecd9, fog: false }));
+    new THREE.MeshBasicMaterial({ color: 0xf5f7fa, fog: false }));
   moon.position.set(-180, 68, -104);
   moon.visible = true;
   scene.add(moon);
