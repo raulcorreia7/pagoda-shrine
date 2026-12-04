@@ -84,9 +84,7 @@ export function initUI(setHour) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   $('uiFold').addEventListener('click', () => document.body.classList.toggle('folded'));
   if (coarse) {
-    if (matchMedia('(max-width: 720px)').matches) document.body.classList.add('folded');
-    ctx.bloom.enabled = false;          // mobile GPUs: bloom is the first cut
-    $('tgBloom').classList.remove('on');
+    document.body.classList.add('folded');   // touch devices: start hidden so the scene is unobstructed
     $('hint').textContent = 'drag to orbit · pinch to zoom · tap the lanterns, doors, fūrin & hōjū';
   }
 }

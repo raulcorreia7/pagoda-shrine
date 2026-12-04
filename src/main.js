@@ -26,8 +26,7 @@ try {
   document.getElementById('fail').style.display = 'grid';
   throw e;
 }
-const coarse = matchMedia('(pointer: coarse)').matches;
-let dpr = Math.min(window.devicePixelRatio, coarse ? 1.5 : CFG.perf.maxDPR);
+let dpr = Math.min(window.devicePixelRatio, CFG.perf.maxDPR);
 renderer.setPixelRatio(dpr);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
