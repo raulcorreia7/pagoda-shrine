@@ -48,7 +48,7 @@ export const CFG = {
   },
 
   perf: {
-    maxDPR: 2, minDPR: 1, step: 0.5,
+    minDPR: 1, step: 0.5,
     targetFps: 58,        // hysteresis band around 60
   },
 };

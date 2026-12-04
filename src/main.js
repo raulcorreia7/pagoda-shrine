@@ -26,7 +26,8 @@ try {
   document.getElementById('fail').style.display = 'grid';
   throw e;
 }
-let dpr = Math.min(window.devicePixelRatio, CFG.perf.maxDPR);
+const coarse = matchMedia('(pointer: coarse)').matches;
+let dpr = window.devicePixelRatio;   // max resolution on load, mobile included
 renderer.setPixelRatio(dpr);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -150,7 +151,7 @@ function tick() {
     const el = document.getElementById('fps');
     if (el) el.textContent = fps + ' fps';
     ema = ema * 0.85 + fps * 0.15;
-    if (t - lastAdapt > 4 && downSteps < 2) {
+    if (!coarse && t - lastAdapt > 4 && downSteps < 2) {
       if (ema < CFG.perf.targetFps - 5 && dpr > CFG.perf.minDPR) {
         dpr = Math.max(CFG.perf.minDPR, dpr - CFG.perf.step);
         renderer.setPixelRatio(dpr);
