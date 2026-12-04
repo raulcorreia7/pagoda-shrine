@@ -3,7 +3,7 @@ import { ctx } from './ctx.js';
 import * as cascades from './cascades.js';
 import { A } from './audio.js';
 import { worldRefs } from './world.js';
-import { setWind, setDragon } from './world.js';
+import { setWind, setDragon, setPetalsUser } from './world.js';
 
 const $ = (id) => document.getElementById(id);
 export function toast(msg) {
@@ -73,8 +73,9 @@ export function initUI(setHour) {
     e.currentTarget.classList.toggle('on', ctx.bloom.enabled);
   });
   $('tgPetals').addEventListener('click', (e) => {
-    worldRefs.petalsPts.visible = !worldRefs.petalsPts.visible;
-    e.currentTarget.classList.toggle('on', worldRefs.petalsPts.visible);
+    const on = !e.currentTarget.classList.contains('on');
+    e.currentTarget.classList.toggle('on', on);
+    setPetalsUser(on);
   });
   $('tgSound').addEventListener('click', (e) => {
     A.ensure();

@@ -7,7 +7,7 @@ import { setHourGlow } from './pagoda.js';
 import { A } from './audio.js';
 let pondMesh = null;
 const _sd = new THREE.Vector3();
-let sunDisc = null, sunGlow = null;
+let petalMat = null, petalsUserOn = true;
 export const propRefs = { torii: null, basin: null };
 let dragonBoost = 0;
 
@@ -15,7 +15,7 @@ const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b
 const dummy = new THREE.Object3D();
 
 /* ---------------- sky / lights ---------------- */
-let skyDome, skyTex, skyCanvas, sun, hemi, stars, starMat, moon, fireflies, fireflyMat;
+let skyDome, skyTex, skyCanvas, sun, hemi, stars, starMat, moon, sunMesh, fireflies, fireflyMat;
 const mists = [];
 let terrain;
 
@@ -33,23 +33,25 @@ function drawSky(stops) {
 }
 
 export const PRESETS = {
-  dawn:  { sun: [-9, 8, -58], sunCol: 0xffd7b0, sunInt: 2.2, hemi: [0xa8b8d8, 0x44503c, 0.45], bodyCol: 0xffe0b8, bodyS: 1.0,
-           stars: 0.12, moon: false, lantern: 0.45, windows: 0.0, exposure: 1.1, fireflies: 0.0, mist: 0.14, groundTint: 0xd8d8d2 },
-  dusk:  { sun: [-52, 12, -26], sunCol: 0xffcf9c, sunInt: 2.8, hemi: [0x93a7cc, 0x3c4636, 0.45], bodyCol: 0xffd2a0, bodyS: 1.05,
-           stars: 0.22, moon: false, lantern: 1.0, windows: 0.35, exposure: 1.1, fireflies: 0.35, mist: 0.10, groundTint: 0xffffff },
-  night: { sun: [-32, 11, -19], sunCol: 0x9fb8e8, sunInt: 0.9, hemi: [0x30405e, 0x1a2018, 0.3], bodyCol: 0xf5f7fa, bodyS: 0.8,
-           stars: 1.0, moon: true, lantern: 1.7, windows: 1.0, exposure: 1.15, fireflies: 1.0, mist: 0.07, groundTint: 0x707a88 },
+  dawn:  { sunCol: 0xffd7b0, sunInt: 2.2, hemi: [0xa8b8d8, 0x44503c, 0.45], bodyCol: 0xffe0b8, bodyS: 1.0, bodyB: 1.7, sunOp: 1, moonOp: 0.35, moonS: 0.9, moonB: 1.1,
+           stars: 0.12, moon: false, lantern: 0.45, windows: 0.0, exposure: 1.1, fireflies: 0.0, mist: 0.14, groundTint: 0xd8d8d2, petalOp: 1 },
+  dusk:  { sunCol: 0xffcf9c, sunInt: 2.8, hemi: [0x93a7cc, 0x3c4636, 0.45], bodyCol: 0xffd2a0, bodyS: 1.05, bodyB: 1.8, sunOp: 1, moonOp: 0.25, moonS: 0.85, moonB: 1.1,
+           stars: 0.22, moon: false, lantern: 1.0, windows: 0.35, exposure: 1.1, fireflies: 0.35, mist: 0.10, groundTint: 0xffffff, petalOp: 0 },
+  night: { sunCol: 0x9fb8e8, sunInt: 0.9, hemi: [0x30405e, 0x1a2018, 0.3], bodyCol: 0xffd2a0, bodyS: 1.05, bodyB: 1.2, sunOp: 0, moonOp: 1, moonS: 0.8, moonB: 1.15,
+           stars: 1.0, moon: true, lantern: 1.7, windows: 1.0, exposure: 1.15, fireflies: 1.0, mist: 0.07, groundTint: 0x707a88, petalOp: 0.7 },
 };
 let currentHour = 'dusk';
 
 /* Hour changes interpolate every value over ~2.5 s instead of snapping. */
 const mkState = (p) => ({
-  sun: new THREE.Vector3(...p.sun), sunCol: new THREE.Color(p.sunCol), sunInt: p.sunInt,
+  sunCol: new THREE.Color(p.sunCol), sunInt: p.sunInt,
   hemi: [new THREE.Color(p.hemi[0]), new THREE.Color(p.hemi[1]), p.hemi[2]],
   stops: skyStops[p === PRESETS.dawn ? 'dawn' : p === PRESETS.night ? 'night' : 'dusk'].map(([o, c]) => [o, new THREE.Color(c)]),
   fog: new THREE.Color({ dawn: 0x8a7a72, dusk: 0x9c6f55, night: 0x1c2438 }[Object.keys(PRESETS).find(k => PRESETS[k] === p)]),
   stars: p.stars, moon: p.moon, fireflies: p.fireflies, mist: p.mist,
   bodyCol: new THREE.Color(p.bodyCol), bodyS: p.bodyS,
+  bodyB: p.bodyB, sunOp: p.sunOp, moonOp: p.moonOp,
+  moonS: p.moonS, moonB: p.moonB, petalOp: p.petalOp,
   groundTint: new THREE.Color(p.groundTint), exposure: p.exposure,
   lantern: p.lantern, windows: p.windows,
 });
@@ -57,31 +59,36 @@ const hourCur = mkState(PRESETS.dusk);
 const hourFrom = mkState(PRESETS.dusk);
 let hourTo = 'dusk', hourMix = 1;
 const _hc = new THREE.Color(), _hv = new THREE.Vector3();
+let dayT = 0.73, dayGoal = 0.73;
+const DAY_SPEED = 1 / 240;   // one full celestial day ≈ 4 min
 
 export function applyHour(name) {
   if (!PRESETS[name]) return PRESETS[currentHour];
-  hourFrom.sun.copy(hourCur.sun); hourFrom.sunCol.copy(hourCur.sunCol); hourFrom.sunInt = hourCur.sunInt;
+  hourFrom.sunCol.copy(hourCur.sunCol); hourFrom.sunInt = hourCur.sunInt;
   hourFrom.hemi[0].copy(hourCur.hemi[0]); hourFrom.hemi[1].copy(hourCur.hemi[1]); hourFrom.hemi[2] = hourCur.hemi[2];
   hourFrom.stops = hourCur.stops.map(([o, c]) => [o, c.clone()]);
   hourFrom.fog.copy(hourCur.fog);
   hourFrom.stars = hourCur.stars; hourFrom.moon = hourCur.moon;
   hourFrom.bodyCol.copy(hourCur.bodyCol); hourFrom.bodyS = hourCur.bodyS;
+  hourFrom.bodyB = hourCur.bodyB; hourFrom.sunOp = hourCur.sunOp; hourFrom.moonOp = hourCur.moonOp;
+  hourFrom.moonS = hourCur.moonS; hourFrom.moonB = hourCur.moonB; hourFrom.petalOp = hourCur.petalOp;
   hourFrom.fireflies = hourCur.fireflies; hourFrom.mist = hourCur.mist;
   hourFrom.groundTint.copy(hourCur.groundTint); hourFrom.exposure = hourCur.exposure;
   hourFrom.lantern = hourCur.lantern; hourFrom.windows = hourCur.windows;
   hourTo = name;
   hourMix = 0;
+  dayGoal = { dawn: 0.27, dusk: 0.73, night: 0.0 }[name];
   currentHour = name;
   return PRESETS[name];
 }
 function stepHour(dt) {
+  const dd = ((dayGoal - dayT + 0.5) % 1 + 1) % 1 - 0.5;
+  dayT = (dayT + dd * Math.min(1, dt / 2.5) + dt * DAY_SPEED) % 1;
   if (hourMix >= 1) return;
   hourMix = Math.min(1, hourMix + dt / 2.5);
   const k = smoothstep(0, 1, hourMix);
   const to = PRESETS[hourTo];
   const fromStops = hourFrom.stops, toStops = skyStops[hourTo];
-  hourCur.sun.lerpVectors(hourFrom.sun, _hv.set(...to.sun), k);
-  sun.position.copy(hourCur.sun);
   hourCur.sunCol.copy(hourFrom.sunCol).lerp(_hc.set(to.sunCol), k);
   sun.color.copy(hourCur.sunCol);
   hourCur.sunInt = hourFrom.sunInt + (to.sunInt - hourFrom.sunInt) * k;
@@ -111,11 +118,19 @@ function stepHour(dt) {
   hourCur.windows = hourFrom.windows + (to.windows - hourFrom.windows) * k;
   hourCur.bodyCol.copy(hourFrom.bodyCol).lerp(_hc.set(to.bodyCol), k);
   hourCur.bodyS = hourFrom.bodyS + (to.bodyS - hourFrom.bodyS) * k;
+  hourCur.bodyB = hourFrom.bodyB + (to.bodyB - hourFrom.bodyB) * k;
+  hourCur.sunOp = hourFrom.sunOp + (to.sunOp - hourFrom.sunOp) * k;
+  hourCur.moonOp = hourFrom.moonOp + (to.moonOp - hourFrom.moonOp) * k;
+  hourCur.moonS = hourFrom.moonS + (to.moonS - hourFrom.moonS) * k;
+  hourCur.moonB = hourFrom.moonB + (to.moonB - hourFrom.moonB) * k;
+  hourCur.petalOp = hourFrom.petalOp + (to.petalOp - hourFrom.petalOp) * k;
   rcSetHour({ lantern: hourCur.lantern, windows: hourCur.windows });
   setHourGlow({ lantern: hourCur.lantern, windows: hourCur.windows });
   A.setNight(hourTo === 'night');
   sun.shadow.needsUpdate = true;
 }
+
+export function setPetalsUser(on) { petalsUserOn = on; }
 
 /* ---------------- terrain ---------------- */
 export function terrainH(x, z) {
@@ -429,9 +444,10 @@ function buildPetals(group) {
   }
   petalGeo = new THREE.BufferGeometry();
   petalGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-  petalsPts = new THREE.Points(petalGeo, new THREE.PointsMaterial({
+  petalMat = new THREE.PointsMaterial({
     size: 0.32, map: TEX.petal, transparent: true, opacity: 0.85, depthWrite: false,
-  }));
+  });
+  petalsPts = new THREE.Points(petalGeo, petalMat);
   petalsPts.renderOrder = 1;
   group.add(petalsPts);
 }
@@ -533,44 +549,43 @@ export function initWorld(scene) {
   scene.add(stars);
 
   moon = new THREE.Mesh(new THREE.SphereGeometry(13, 20, 16),
-    new THREE.MeshBasicMaterial({ color: 0xf5f7fa, fog: false }));
+    new THREE.MeshBasicMaterial({ color: 0xf5f7fa, fog: false, transparent: true }));
   moon.position.set(-180, 68, -104);
   moon.visible = true;
   scene.add(moon);
-  sunDisc = new THREE.Mesh(new THREE.SphereGeometry(16, 20, 16),
-    new THREE.MeshBasicMaterial({ color: 0xfff3d0, fog: false }));
-  scene.add(sunDisc);
-  sunDisc.visible = false;
-  sunGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
-    uniforms: { uCol: { value: new THREE.Color(0xffd9a0) }, uAmt: { value: 0.35 } },
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
-    vertexShader: `varying vec2 vUv;
-      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform vec3 uCol; uniform float uAmt; varying vec2 vUv;
-      void main() {
-        vec2 p = (vUv - 0.5) * 2.0;
-        float r2 = dot(p, p);
-        float a = (exp(-r2 * 7.0) + exp(-r2 * 2.0) * 0.16) * uAmt;
-        if (a < 0.008) discard;   // below visibility floor: quad edge mathematically gone
-        gl_FragColor = vec4(uCol, a);
-      }`,
-  }));
-  sunGlow.frustumCulled = false;
-  scene.add(sunGlow);
+  sunMesh = new THREE.Mesh(new THREE.SphereGeometry(13, 20, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffd2a0, fog: false, transparent: true }));
+  scene.add(sunMesh);
 }
 
 export function updateWorld(t, dt, camera, reduced) {
   stepHour(dt);
   updateWind(t, dt);
   {
-    _sd.copy(sun.position).normalize().multiplyScalar(330);
-    moon.position.copy(_sd);
-    moon.scale.setScalar(hourCur.bodyS);
-    moon.material.color.copy(hourCur.bodyCol);
-    sunGlow.position.copy(_sd);
-    sunGlow.material.uniforms.uCol.value.copy(hourCur.bodyCol);
-    sunGlow.scale.setScalar(hourCur.bodyS * 90);
-    sunGlow.quaternion.copy(camera.quaternion);
+    const se = Math.sin((dayT - 0.25) * Math.PI * 2) * 1.07;
+    const sa = (dayT - 0.25) * Math.PI * 2 + 0.564;
+    const me = Math.sin((dayT + 0.25) * Math.PI * 2) * 0.30;
+    const ma = (dayT + 0.25) * Math.PI * 2 + 2.10;
+    const cs = Math.cos(se), ss = Math.sin(se), cm = Math.cos(me), sm = Math.sin(me);
+    _sd.set(Math.cos(sa) * cs, ss, Math.sin(sa) * cs);
+    sunMesh.position.copy(_sd).multiplyScalar(330);
+    sunMesh.scale.setScalar(hourCur.bodyS);
+    sunMesh.material.color.copy(hourCur.bodyCol);
+    sunMesh.material.color.multiplyScalar(hourCur.bodyB);
+    sunMesh.material.opacity = hourCur.sunOp * smoothstep(-0.03, 0.06, ss);
+    sunMesh.visible = sunMesh.material.opacity > 0.01;
+    _sd.set(Math.cos(ma) * cm, sm, Math.sin(ma) * cm);
+    moon.position.copy(_sd).multiplyScalar(330);
+    moon.scale.setScalar(hourCur.moonS);
+    moon.material.color.setHex(0xe8f0ff).multiplyScalar(hourCur.moonB);
+    moon.material.opacity = hourCur.moonOp * smoothstep(-0.02, 0.05, sm);
+    moon.visible = moon.material.opacity > 0.01;
+    // the directional light follows whichever body is up (moonlight once the sun sets)
+    if (ss > 0.02) sun.position.copy(_sd.set(Math.cos(sa) * cs, ss, Math.sin(sa) * cs).multiplyScalar(60));
+    else if (sm > 0.02) sun.position.copy(_sd.set(Math.cos(ma) * cm, sm, Math.sin(ma) * cm).multiplyScalar(60));
+    else sun.position.set(0, 60, 0);
+    petalMat.opacity = hourCur.petalOp * 0.85;
+    petalsPts.visible = petalsUserOn && hourCur.petalOp > 0.02;
   }
   updateDragon(t, dt);
   updateWaterFx(t);
@@ -617,11 +632,11 @@ export function updateWorld(t, dt, camera, reduced) {
 export const worldRefs = {
   get petalsPts() { return petalsPts; },
   get sun() { return sun; },
+  get bodies() { return { sun: sunMesh, moon }; },
   get pond() { return pondMesh; },
   get dragon() { return dragon; },
   get torii() { return propRefs.torii; },
   get basin() { return propRefs.basin; },
-  get sunDisc() { return sunDisc; },
 };
 
 /* ---------------- wind: drifting ribbons + gust streaks ---------------- */
