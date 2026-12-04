@@ -35,3 +35,8 @@ ingress), `entities` (interaction registry), `interact` (raycast + entity dispat
 Performance notes: static shadow map refreshed on a throttle, cascade field at 12 Hz,
 sway at 30 Hz with precomputed heights, hover raycast throttled, instanced grass/bamboo/
 pines/petals/splash, adaptive pixel ratio targeting 60 fps.
+
+## Credit
+
+Scene, code, and interactions woven with **Qwen4 35B A3B NVFP4**. The same credit
+line appears in the UI (bottom-left; top-right on narrow screens).

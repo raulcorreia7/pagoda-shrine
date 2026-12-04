@@ -59,3 +59,9 @@ body.folded #panel { opacity: 0; transform: translateY(6px); pointer-events: non
   #panel .row { gap: 8px; margin-bottom: 12px; }
   #uiFold { width: 44px; height: 44px; font-size: 18px; }
 }
+
+#credit { position: fixed; left: 16px; bottom: 14px; pointer-events: none;
+  font: 10px/1.4 Georgia, serif; letter-spacing: .14em; color: rgba(230,220,200,.42); }
+@media (max-width: 720px) {
+  #credit { left: auto; right: 12px; top: 64px; bottom: auto; font-size: 9px; }
+}
