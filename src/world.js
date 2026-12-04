@@ -541,10 +541,21 @@ export function initWorld(scene) {
     new THREE.MeshBasicMaterial({ color: 0xfff3d0, fog: false }));
   scene.add(sunDisc);
   sunDisc.visible = false;
-  sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: TEX.halo, color: 0xffd9a0, transparent: true, opacity: 0.3,
-    blending: THREE.AdditiveBlending, fog: false, depthWrite: false }));
-  sunGlow.scale.setScalar(120);
+  sunGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+    uniforms: { uCol: { value: new THREE.Color(0xffd9a0) }, uAmt: { value: 0.35 } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    vertexShader: `varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 uCol; uniform float uAmt; varying vec2 vUv;
+      void main() {
+        vec2 p = (vUv - 0.5) * 2.0;
+        float r2 = dot(p, p);
+        float a = (exp(-r2 * 7.0) + exp(-r2 * 2.0) * 0.16) * uAmt;
+        if (a < 0.008) discard;   // below visibility floor: quad edge mathematically gone
+        gl_FragColor = vec4(uCol, a);
+      }`,
+  }));
+  sunGlow.frustumCulled = false;
   scene.add(sunGlow);
 }
 
@@ -557,8 +568,9 @@ export function updateWorld(t, dt, camera, reduced) {
     moon.scale.setScalar(hourCur.bodyS);
     moon.material.color.copy(hourCur.bodyCol);
     sunGlow.position.copy(_sd);
-    sunGlow.material.color.copy(hourCur.bodyCol);
-    sunGlow.scale.setScalar(20 + hourCur.bodyS * 46);
+    sunGlow.material.uniforms.uCol.value.copy(hourCur.bodyCol);
+    sunGlow.scale.setScalar(hourCur.bodyS * 90);
+    sunGlow.quaternion.copy(camera.quaternion);
   }
   updateDragon(t, dt);
   updateWaterFx(t);

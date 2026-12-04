@@ -95,14 +95,6 @@ export const TEX = {
       g.fillRect(0, y, w, 2);
     }
   }, { data: true }),
-  halo: makeCanvasTex(128, 128, (g, w, h) => {
-    const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    gr.addColorStop(0, 'rgba(255,255,255,1)');
-    gr.addColorStop(0.22, 'rgba(255,255,255,0.5)');
-    gr.addColorStop(0.5, 'rgba(255,255,255,0.16)');
-    gr.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  }, { clamp: true }),
   gravelRing: makeCanvasTex(256, 256, (g, w, h) => {
     g.fillStyle = '#8c8c8c'; g.fillRect(0, 0, w, h);
     for (let r = 6; r < w * 0.75; r += 7) {                    // raked concentric rings
